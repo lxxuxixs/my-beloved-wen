@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>I Love You, Wenwen ❤️</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+
+<body>
+
+<canvas id="heartCanvas"></canvas>
+
+<script>
+const canvas = document.getElementById("heartCanvas");
+const ctx = canvas.getContext("2d");
+
+let width, height;
+let time = 0;
+
+const message = "I love you, wenwen. ";
+
+function resize() {
+  width = canvas.width = window.innerWidth * devicePixelRatio;
+  height = canvas.height = window.innerHeight * devicePixelRatio;
+
+  ctx.setTransform(
+    devicePixelRatio,
+    0,
+    0,
+    devicePixelRatio,
+    0,
+    0
+  );
+
+  width = window.innerWidth;
+  height = window.innerHeight;
+}
+
+window.addEventListener("resize", resize);
+resize();
+
+function heartPoint(t, scale) {
+  // Heart equation
+  const x = 16 * Math.pow(Math.sin(t), 3);
+  const y =
+    13 * Math.cos(t) -
+    5 * Math.cos(2 * t) -
+    2 * Math.cos(3 * t) -
+    Math.cos(4 * t);
+
+  return {
+    x: x * scale,
+    y: -y * scale
+  };
+}
+
+function draw() {
+  ctx.clearRect(0, 0, width, height);
+
+  const centerX = width / 2;
+  const centerY = height / 2;
+
+  // Responsive heart size
+  const scale = Math.min(width, height) / 38;
+
+  ctx.save();
+  ctx.translate(centerX, centerY);
+
+  // Glow
+  ctx.shadowColor = "#ff1493";
+  ctx.shadowBlur = 12;
+
+  ctx.font = bold ${Math.max(12, scale * 1.25)}px Arial;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  // Multiple rows following the heart
+  for (let row = -7; row <= 7; row++) {
+
+    const offset = row * 0.035;
+
+    for (let i = 0; i < 160; i++) {
+
+      // Animation makes the text continuously move
+      let t =
+        (i / 160) * Math.PI * 2 +
+        time * 0.018 +
+        offset;
+
+      const p = heartPoint(t, scale);
+
+      // Give each row a slightly different position
+      const yOffset = row * scale * 0.55;
+
+      // Fade edges slightly
+      const alpha =
+        0.55 +
+        0.45 *
+        Math.sin((i / 160) * Math.PI);
+
+      ctx.fillStyle = rgba(255, 20, 147, ${alpha});
+
+      ctx.fillText(
+        message,
+        p.x,
+        p.y + yOffset
+      );
+    }
+  }
+
+  ctx.restore();
+
+  time++;
+  requestAnimationFrame(draw);
+}
+
+draw();
+</script>
+
+</body>
+</html>
